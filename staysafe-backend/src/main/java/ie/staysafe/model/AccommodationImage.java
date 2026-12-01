@@ -1,4 +1,3 @@
-
 package ie.staysafe.model;
 
 import jakarta.persistence.*;

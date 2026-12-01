@@ -36,12 +36,10 @@ function StoredXssDemo() {
 
           <strong>Reason for booking</strong>
 
-          {/* display the saved reason as html for the insecure test */}
-          <div
-            dangerouslySetInnerHTML={{
-              __html: booking.reason || ""
-            }}
-          />
+          {/* display the saved reason safely as text */}
+          <div>
+            {booking.reason || ""}
+          </div>
         </div>
       ))}
     </div>

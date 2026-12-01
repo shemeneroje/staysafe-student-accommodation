@@ -1,18 +1,16 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 function DomXssDemo() {
+  const [userInput, setUserInput] = useState("");
+
   // read the text from the browser url
   useEffect(() => {
-    const userInput = decodeURIComponent(
+    const urlInput = decodeURIComponent(
       window.location.hash.slice(1)
     );
 
-    const output = document.getElementById("dom-xss-output");
-
-    // display the url text as html
-    if (output && userInput) {
-      output.innerHTML = userInput;
-    }
+    // keep the url content as plain text
+    setUserInput(urlInput);
   }, []);
 
   return (
@@ -24,7 +22,7 @@ function DomXssDemo() {
       </p>
 
       <div id="dom-xss-output">
-        No URL content has been entered
+        {userInput || "No URL content has been entered"}
       </div>
     </div>
   );

@@ -19,14 +19,14 @@ public class InsecureAccommodationSearchRepository {
     // search for accommodation by location
     public List<Accommodation> searchByLocation(String location) {
 
-        // build the sql query using the search value
-        String sql = "SELECT * FROM accommodations WHERE location = '"
-                + location + "'";
+        // keep the search input separate from the sql query
+        String sql = "SELECT * FROM accommodations WHERE location = ?";
 
-        // run the search query
+        // run the search using a parameter
         return jdbcTemplate.query(
                 sql,
-                new BeanPropertyRowMapper<>(Accommodation.class)
+                new BeanPropertyRowMapper<>(Accommodation.class),
+                location
         );
     }
 }

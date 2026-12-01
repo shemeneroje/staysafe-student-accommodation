@@ -127,17 +127,21 @@ function Home() {
     navigate("/");
   };
 
-  // log out the current student
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    setEmail("");
-    setFullName("");
-    setPassword("");
-    setAuthMessage("");
-    setSearch("");
-    setSelectedProperty(null);
-    navigate("/");
-  };
+  // log out the student and invalidate the server session
+    const handleLogout = async () => {
+      try {
+        await fetch(`${STUDENT_API_URL}/logout`, {
+          method: "POST",
+          credentials: "include"
+        });
+      } catch (err) {
+        console.error("Logout failed", err);
+      }
+      setIsLoggedIn(false);
+      setEmail("");
+      setPassword("");
+      navigate("/");
+    };
 
   // open the selected property details
   const handleViewDetails = (property) => {
@@ -201,14 +205,11 @@ function Home() {
       // send the details to the login api
       const response = await fetch(`${STUDENT_API_URL}/login`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email,
-          password
-        })
+        credentials: "include",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email, password})
       });
+
 
       // read the response from the backend
       const data = await response.text();
@@ -246,9 +247,8 @@ function Home() {
       // send the booking details to the booking api
       const response = await fetch(BOOKING_API_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        credentials: "include",
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
           firstName,
           lastName,
@@ -258,6 +258,7 @@ function Home() {
           accommodationId: selectedProperty.id
         })
       });
+
 
       // read the response from the backend
       const data = await response.text();
@@ -370,15 +371,14 @@ function Home() {
                 onChange={(event) => setSearch(event.target.value)}
               />
 
-              {/* intentionally display the search text as html for the insecure xss test */}
+              
+              {/* display the search term safely as text */}
               {search.trim() && (
-                <p
-                  className="text-muted mt-3"
-                  dangerouslySetInnerHTML={{
-                    __html: `Showing results for: <strong>${search}</strong>`
-                  }}
-                ></p>
+                <p className="text-muted mt-3">
+                  Showing results for: <strong>{search}</strong>
+                </p>
               )}
+
             </div>
           </div>
 

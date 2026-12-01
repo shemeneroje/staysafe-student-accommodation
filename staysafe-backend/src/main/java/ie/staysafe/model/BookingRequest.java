@@ -24,6 +24,9 @@ public class BookingRequest {
 
     private Long accommodationId;
 
+    // store the id of the student who submitted the booking
+    private Long studentId;
+
     private LocalDateTime createdAt;
 
     // set the booking date when a request is created
@@ -97,9 +100,18 @@ public class BookingRequest {
         this.accommodationId = accommodationId;
     }
 
+    // get the student id associated with the booking
+    public Long getStudentId() {
+        return studentId;
+    }
+
+    // set the student id associated with the booking
+    public void setStudentId(Long studentId) {
+        this.studentId = studentId;
+    }
+
     // get the booking date
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 }
-

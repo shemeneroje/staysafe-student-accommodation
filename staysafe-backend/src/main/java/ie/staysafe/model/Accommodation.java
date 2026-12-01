@@ -29,10 +29,13 @@ public class Accommodation {
     @Column(columnDefinition = "TEXT")
     private String facilities;
 
+    // set the accommodation id
+    public void setId(Long id) {
+        this.id = id;
+    }
     // get the accommodation id
     public Long getId() {
-        return id;
-    }
+    return id;}
 
     // get the accommodation title
     public String getTitle() {
