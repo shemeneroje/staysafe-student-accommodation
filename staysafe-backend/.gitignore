@@ -4,30 +4,22 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Local database credentials
+**/application-local.properties
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
+# Java
+**/target/
+*.class
+*.jar
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# React
+**/node_modules/
+**/dist/
 
-### VS Code ###
-.vscode/
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Mac
+.DS_Store
