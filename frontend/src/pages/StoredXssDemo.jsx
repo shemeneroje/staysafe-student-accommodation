@@ -6,7 +6,7 @@ function StoredXssDemo() {
 
   // get the saved booking requests
   useEffect(() => {
-    fetch("http://localhost:8080/api/bookings")
+    fetch("http://localhost:8080/api/bookings", { credentials: "include" })
       .then((response) => {
         if (!response.ok) {
           throw new Error("Could not load booking requests");

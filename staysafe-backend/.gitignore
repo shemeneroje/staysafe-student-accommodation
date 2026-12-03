@@ -1,25 +1,4 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-# Local database credentials
-**/application-local.properties
-
-# Java
-**/target/
-*.class
-*.jar
-
-# React
-**/node_modules/
-**/dist/
-
-# Environment files
+node_modules/
 .env
-.env.*
-!.env.example
-
-# Mac
+npm-debug.log*
 .DS_Store

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getCsrfToken } from "../api";
 
 function Login() {
   // store the login details
@@ -12,10 +13,13 @@ function Login() {
 
     try {
       // send the details to the login api
+      const csrfToken = await getCsrfToken();
       const response = await fetch("http://localhost:8080/api/students/login", {
         method: "POST",
+        credentials: "include",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
         },
         body: JSON.stringify({
           email,

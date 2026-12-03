@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import PropertyCard from "../components/PropertyCard";
+import { getCsrfToken } from "../api";
 
 // store the backend api addresses
 const API_URL = "http://localhost:8080/api/accommodations";
@@ -62,7 +63,7 @@ function Home() {
   useEffect(() => {
     const fetchProperties = async () => {
       try {
-        // send a request to the spring boot api
+        // send a request to the Express API
         const response = await fetch(API_URL);
 
         // check whether the server returned a successful response
@@ -130,9 +131,13 @@ function Home() {
   // log out the student and invalidate the server session
     const handleLogout = async () => {
       try {
+        const csrfToken = await getCsrfToken();
         await fetch(`${STUDENT_API_URL}/logout`, {
           method: "POST",
-          credentials: "include"
+          credentials: "include",
+          headers: {
+            "X-CSRF-Token": csrfToken
+          }
         });
       } catch (err) {
         console.error("Logout failed", err);
@@ -167,10 +172,13 @@ function Home() {
 
     try {
       // send the details to the registration api
+      const csrfToken = await getCsrfToken();
       const response = await fetch(`${STUDENT_API_URL}/register`, {
         method: "POST",
+        credentials: "include",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
         },
         body: JSON.stringify({
           fullName,
@@ -180,7 +188,7 @@ function Home() {
       });
 
       // read the response from the backend
-      const data = await response.text();
+      const data = await response.json();
 
       // check whether the account was created
       if (response.ok) {
@@ -188,7 +196,7 @@ function Home() {
         setPassword("");
         navigate("/login");
       } else {
-        setAuthMessage(data);
+        setAuthMessage(data.message || "Unable to create the account");
       }
     } catch (err) {
       // display a message if the server is not working
@@ -203,16 +211,20 @@ function Home() {
 
     try {
       // send the details to the login api
+      const csrfToken = await getCsrfToken();
       const response = await fetch(`${STUDENT_API_URL}/login`, {
         method: "POST",
         credentials: "include",
-        headers: {"Content-Type": "application/json"},
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
         body: JSON.stringify({email, password})
       });
 
 
       // read the response from the backend
-      const data = await response.text();
+      const data = await response.json();
 
       // check whether the login was successful
       if (response.ok) {
@@ -221,7 +233,7 @@ function Home() {
         setPassword("");
         navigate("/");
       } else {
-        setAuthMessage(data || "Invalid email or password");
+        setAuthMessage(data.message || "Invalid email or password");
       }
     } catch (err) {
       // display a message if the server is not working
@@ -245,10 +257,14 @@ function Home() {
 
     try {
       // send the booking details to the booking api
+      const csrfToken = await getCsrfToken();
       const response = await fetch(BOOKING_API_URL, {
         method: "POST",
         credentials: "include",
-        headers: {"Content-Type": "application/json"},
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
         body: JSON.stringify({
           firstName,
           lastName,
@@ -261,7 +277,7 @@ function Home() {
 
 
       // read the response from the backend
-      const data = await response.text();
+      const data = await response.json();
 
       // check whether the booking was saved
       if (response.ok) {
@@ -272,7 +288,7 @@ function Home() {
         setSchoolName("");
         setReason("");
       } else {
-        setBookingMessage(data || "Unable to submit your booking request");
+        setBookingMessage(data.message || "Unable to submit your booking request");
       }
     } catch (err) {
       // display a message if the server is not working

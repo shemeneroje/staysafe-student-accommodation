@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getCsrfToken } from "../api";
 
 function Register() {
   // store the student details
@@ -13,10 +14,13 @@ function Register() {
 
     try {
       // send the details to the registration api
+      const csrfToken = await getCsrfToken();
       const response = await fetch("http://localhost:8080/api/students/register", {
         method: "POST",
+        credentials: "include",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
         },
         body: JSON.stringify({
           fullName,
@@ -26,13 +30,13 @@ function Register() {
       });
 
       // get the response from the backend
-      const data = await response.text();
+      const data = await response.json();
 
       // check if the account was created
       if (response.ok) {
         setMessage("Account created successfully");
       } else {
-        setMessage(data);
+        setMessage(data.message || "Unable to create the account");
       }
 
     } catch (error) {
