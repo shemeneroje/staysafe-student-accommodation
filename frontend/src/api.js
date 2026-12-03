@@ -1,4 +1,4 @@
-// Request a session-specific CSRF token before sending a request that changes data.
+// request a session-specific CSRF token before sending a request that changes data
 export async function getCsrfToken() {
   const response = await fetch("http://localhost:8080/api/csrf-token", {
     credentials: "include"

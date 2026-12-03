@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-// Give each session a CSRF token and require it on requests that change data.
+// give each session a CSRF token and require it on requests that change data
 export function provideCsrfToken(req, res) {
   if (!req.session.csrfToken) {
     req.session.csrfToken = crypto.randomBytes(32).toString("hex");

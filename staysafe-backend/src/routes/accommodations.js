@@ -3,7 +3,7 @@ import { pool } from "../config/database.js";
 
 const router = express.Router();
 
-// Convert database column names into the camelCase fields used by React.
+// convert database column names into the camelCase fields used by React
 function formatAccommodation(row) {
   return {
     id: row.id,
@@ -19,7 +19,7 @@ function formatAccommodation(row) {
   };
 }
 
-// Get all accommodation records.
+// get all accommodation records
 router.get("/", async (req, res, next) => {
   try {
     const [rows] = await pool.query("SELECT * FROM accommodations ORDER BY id");
@@ -29,19 +29,15 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-// Search by location using a parameterised query to prevent SQL injection.
+// search by location this insecure version builds SQL with user input
 router.get("/search", async (req, res, next) => {
   try {
     const location = String(req.query.location || "").trim();
 
-    if (!location || location.length > 150) {
-      return res.status(400).json({ message: "A valid location is required" });
-    }
-
-    const [rows] = await pool.execute(
-      "SELECT * FROM accommodations WHERE location = ?",
-      [location]
-    );
+    // INSECURE demo: the location is inserted directly into the SQL string.
+    // an attacker can change the meaning of this query with SQL injection input
+    const sql = `SELECT * FROM accommodations WHERE location = '${location}'`;
+    const [rows] = await pool.query(sql);
 
     res.json(rows.map(formatAccommodation));
   } catch (error) {
@@ -49,7 +45,7 @@ router.get("/search", async (req, res, next) => {
   }
 });
 
-// Get one accommodation record.
+// get one accommodation record
 router.get("/:id", async (req, res, next) => {
   try {
     const [rows] = await pool.execute(

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
@@ -74,7 +75,7 @@ function Home() {
         // convert the api response into javascript data
         const data = await response.json();
 
-        // save the accommodation records in react state
+        // save the accommodation records in React state
         setProperties(data);
       } catch (err) {
         // display an error if the request fails
@@ -129,24 +130,25 @@ function Home() {
   };
 
   // log out the student and invalidate the server session
-    const handleLogout = async () => {
-      try {
-        const csrfToken = await getCsrfToken();
-        await fetch(`${STUDENT_API_URL}/logout`, {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "X-CSRF-Token": csrfToken
-          }
-        });
-      } catch (err) {
-        console.error("Logout failed", err);
-      }
-      setIsLoggedIn(false);
-      setEmail("");
-      setPassword("");
-      navigate("/");
-    };
+  const handleLogout = async () => {
+    try {
+      const csrfToken = await getCsrfToken();
+      await fetch(`${STUDENT_API_URL}/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "X-CSRF-Token": csrfToken
+        }
+      });
+    } catch (err) {
+      console.error("Logout failed", err);
+    }
+
+    setIsLoggedIn(false);
+    setEmail("");
+    setPassword("");
+    navigate("/");
+  };
 
   // open the selected property details
   const handleViewDetails = (property) => {
@@ -219,9 +221,8 @@ function Home() {
           "Content-Type": "application/json",
           "X-CSRF-Token": csrfToken
         },
-        body: JSON.stringify({email, password})
+        body: JSON.stringify({ email, password })
       });
-
 
       // read the response from the backend
       const data = await response.json();
@@ -275,7 +276,6 @@ function Home() {
         })
       });
 
-
       // read the response from the backend
       const data = await response.json();
 
@@ -291,7 +291,7 @@ function Home() {
         setBookingMessage(data.message || "Unable to submit your booking request");
       }
     } catch (err) {
-      // display a message if the server is not working
+      // display a message if the request fails
       setBookingMessage("Could not connect to the server");
     } finally {
       setBookingLoading(false);
@@ -387,14 +387,15 @@ function Home() {
                 onChange={(event) => setSearch(event.target.value)}
               />
 
-              
-              {/* display the search term safely as text */}
+              {/* INSECURE: render untrusted search input as HTML for XSS demonstration */}
               {search.trim() && (
-                <p className="text-muted mt-3">
-                  Showing results for: <strong>{search}</strong>
-                </p>
+                <p
+                  className="text-muted mt-3"
+                  dangerouslySetInnerHTML={{
+                    __html: `Showing results for: ${search}`
+                  }}
+                />
               )}
-
             </div>
           </div>
 
@@ -738,7 +739,9 @@ function Home() {
                     <p>{selectedProperty.description}</p>
 
                     <h6 className="fw-bold">Facilities</h6>
-                    <p>{selectedProperty.facilities || "Contact us for facility information"}</p>
+                    <p>
+                      {selectedProperty.facilities || "Contact us for facility information"}
+                    </p>
                   </div>
 
                   {/* display the booking request form */}
@@ -798,7 +801,9 @@ function Home() {
                         </div>
 
                         <div className="mb-3">
-                          <label className="form-label">Reason for booking and any questions</label>
+                          <label className="form-label">
+                            Reason for booking and any questions
+                          </label>
                           <textarea
                             className="form-control"
                             rows="4"

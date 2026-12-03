@@ -1,117 +1,77 @@
 import express from "express";
-import bcrypt from "bcryptjs";
-import { randomBytes } from "node:crypto";
-import { body, validationResult } from "express-validator";
 import { pool } from "../config/database.js";
-import { verifyCsrfToken } from "../middleware/csrf.js";
 
 const router = express.Router();
 
-const registrationValidation = [
-  body("fullName").trim().notEmpty().withMessage("Full name is required")
-    .isLength({ max: 100 }).withMessage("Full name must be under 100 characters"),
-  body("email").trim().isEmail().withMessage("Please enter a valid email address")
-    .isLength({ max: 150 }).withMessage("Email must be under 150 characters"),
-  body("password").isLength({ min: 8, max: 72 })
-    .withMessage("Password must be between 8 and 72 characters")
-    .matches(/^(?=.*\d)(?=.*[^a-zA-Z0-9\s]).+$/)
-    .withMessage("Password must contain at least one number and one special character")
-];
-
-// Register a student and store only a BCrypt password hash.
-router.post("/register", verifyCsrfToken, registrationValidation, async (req, res, next) => {
+// register a student account for the insecure demonstration version
+router.post("/register", async (req, res, next) => {
   try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ message: errors.array()[0].msg });
-    }
+    const fullName = String(req.body.fullName || "");
+    const email = String(req.body.email || "");
+    const password = String(req.body.password || "");
 
-    const fullName = req.body.fullName.trim();
-    const email = req.body.email.trim().toLowerCase();
-    const { password } = req.body;
-
-    const [existing] = await pool.execute(
-      "SELECT id FROM students WHERE email = ?",
-      [email]
-    );
+    // INSECURE: user input is joined directly into SQL instead of being parameterised
+    const existingSql = `SELECT id FROM students WHERE email = '${email}'`;
+    const [existing] = await pool.query(existingSql);
 
     if (existing.length > 0) {
       return res.status(400).json({ message: "Email is already registered" });
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
-    const [result] = await pool.execute(
-      "INSERT INTO students (full_name, email, password, created_at) VALUES (?, ?, ?, NOW())",
-      [fullName, email, passwordHash]
-    );
+    // INSECURE: the password is saved as readable plain text instead of being hashed
+    const insertSql = `INSERT INTO students (full_name, email, password, created_at)
+      VALUES ('${fullName}', '${email}', '${password}', NOW())`;
+    const [result] = await pool.query(insertSql);
 
-    // Return safe account information only; never send the password hash.
-    res.status(201).json({
-      id: result.insertId,
-      fullName,
-      email
-    });
+    // INSECURE: the response exposes the password as well as account information.
+    res.status(201).json({ id: result.insertId, fullName, email, password });
   } catch (error) {
-    if (error.code === "ER_DUP_ENTRY") {
-      return res.status(400).json({ message: "Email is already registered" });
-    }
     next(error);
   }
 });
 
-// Authenticate a student and create a server-side login session.
-router.post("/login", verifyCsrfToken, [
-  body("email").trim().isEmail().withMessage("Please enter a valid email address"),
-  body("password").notEmpty().withMessage("Password is required")
-], async (req, res, next) => {
+// authenticate a student for the insecure demonstration version
+router.post("/login", async (req, res, next) => {
   try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ message: errors.array()[0].msg });
-    }
+    const email = String(req.body.email || "");
+    const password = String(req.body.password || "");
 
-    const email = req.body.email.trim().toLowerCase();
-    const [rows] = await pool.execute(
-      "SELECT id, full_name, email, password FROM students WHERE email = ?",
-      [email]
-    );
-
+    // INSECURE: combining the email into the query allows SQL injection
+    const loginSql = `SELECT id, full_name, email, password FROM students WHERE email = '${email}'`;
+    const [rows] = await pool.query(loginSql);
     const student = rows[0];
-    const passwordMatches = student
-      ? await bcrypt.compare(req.body.password, student.password)
-      : false;
+
+    // INSECURE: new demo accounts use direct plain-text password comparison
+    // the fallback allows accounts created by the secure version to be inspected locally
+    let passwordMatches = Boolean(student && student.password === password);
+    if (student && !passwordMatches && String(student.password).startsWith("$2")) {
+      const bcrypt = await import("bcryptjs");
+      passwordMatches = await bcrypt.default.compare(password, student.password);
+    }
 
     if (!student || !passwordMatches) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    // Regenerate the session ID after authentication to reduce session fixation risk.
-    req.session.regenerate((error) => {
-      if (error) return next(error);
+    // INSECURE: the session ID is not regenerated after login increasing session fixation risk
+    req.session.studentId = student.id;
 
-      req.session.studentId = student.id;
-      req.session.csrfToken = randomBytes(32).toString("hex");
-
-      req.session.save((saveError) => {
-        if (saveError) return next(saveError);
-
-        res.json({
-          id: student.id,
-          fullName: student.full_name,
-          email: student.email
-        });
-      });
+    // INSECURE: the password is included in the response and may be exposed to the browser
+    res.json({
+      id: student.id,
+      fullName: student.full_name,
+      email: student.email,
+      password: student.password
     });
   } catch (error) {
     next(error);
   }
 });
 
-// Log out the student and invalidate the server-side session.
-router.post("/logout", verifyCsrfToken, (req, res, next) => {
+// log out the student and invalidate the current session
+router.post("/logout", (req, res, next) => {
   req.session.destroy((error) => {
     if (error) return next(error);
-
     res.clearCookie("staysafe.sid");
     res.json({ message: "Logged out successfully" });
   });

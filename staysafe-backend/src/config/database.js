@@ -1,6 +1,6 @@
 import mysql from "mysql2/promise";
 
-// Create a connection pool so API requests can safely reuse MySQL connections.
+// create a connection pool so API requests can safely reuse MySQL connections
 export const pool = mysql.createPool({
   host: process.env.DB_HOST || "localhost",
   port: Number(process.env.DB_PORT || 3306),
@@ -15,7 +15,7 @@ export const pool = mysql.createPool({
   dateStrings: true
 });
 
-// Create the tables used by StaySafe without deleting existing accommodation data.
+// create the tables used by StaySafe without deleting existing accommodation data
 export async function initialiseDatabase() {
   const connection = await pool.getConnection();
 
@@ -60,7 +60,7 @@ export async function initialiseDatabase() {
       )
     `);
 
-    // Add the ownership column when upgrading an older StaySafe database.
+    // add the ownership column when upgrading an older StaySafe database
     const [bookingStudentColumn] = await connection.query(
       "SHOW COLUMNS FROM booking_requests LIKE 'student_id'"
     );

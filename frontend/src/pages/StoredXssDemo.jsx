@@ -36,10 +36,8 @@ function StoredXssDemo() {
 
           <strong>Reason for booking</strong>
 
-          {/* display the saved reason safely as text */}
-          <div>
-            {booking.reason || ""}
-          </div>
+          {/* INSECURE: saved user input is interpreted as HTML, creating stored XSS */}
+          <div dangerouslySetInnerHTML={{ __html: booking.reason || "" }} />
         </div>
       ))}
     </div>

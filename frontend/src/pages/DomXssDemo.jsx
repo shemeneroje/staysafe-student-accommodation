@@ -5,25 +5,23 @@ function DomXssDemo() {
 
   // read the text from the browser url
   useEffect(() => {
-    const urlInput = decodeURIComponent(
-      window.location.hash.slice(1)
-    );
+    const urlInput = decodeURIComponent(window.location.hash.slice(1));
 
-    // keep the url content as plain text
+    // INSECURE: URL content is treated as HTML instead of plain text
+    // this creates a DOM-based XSS vulnerability for the assignment demonstration
     setUserInput(urlInput);
   }, []);
 
   return (
     <div className="container py-5">
       <h2>DOM XSS Test Page</h2>
+      <p>This page displays content taken from the browser URL.</p>
 
-      <p>
-        This page displays content taken from the browser URL.
-      </p>
-
-      <div id="dom-xss-output">
-        {userInput || "No URL content has been entered"}
-      </div>
+      {/* INSECURE: do not use dangerouslySetInnerHTML with untrusted URL content */}
+      <div
+        id="dom-xss-output"
+        dangerouslySetInnerHTML={{ __html: userInput || "No URL content has been entered" }}
+      />
     </div>
   );
 }

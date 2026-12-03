@@ -3,7 +3,7 @@ import { pool } from "../config/database.js";
 
 const router = express.Router({ mergeParams: true });
 
-// Retrieve images for a selected accommodation in their assigned display order.
+// retrieve images for a selected accommodation in their assigned display order
 router.get("/", async (req, res, next) => {
   try {
     const [rows] = await pool.execute(
