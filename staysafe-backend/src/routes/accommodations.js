@@ -3,7 +3,7 @@ import { pool } from "../config/database.js";
 
 const router = express.Router();
 
-// Convert database column names into the camelCase fields used by React.
+// convert database column names into the camelCase fields used by React
 function formatAccommodation(row) {
   return {
     id: row.id,
@@ -19,7 +19,7 @@ function formatAccommodation(row) {
   };
 }
 
-// Get all accommodation records.
+// get all accommodation records
 router.get("/", async (req, res, next) => {
   try {
     const [rows] = await pool.query("SELECT * FROM accommodations ORDER BY id");
@@ -29,7 +29,7 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-// Search by location using a parameterised query to prevent SQL injection.
+// search by location using a parameterised query to prevent SQL injection
 router.get("/search", async (req, res, next) => {
   try {
     const location = String(req.query.location || "").trim();
@@ -49,7 +49,7 @@ router.get("/search", async (req, res, next) => {
   }
 });
 
-// Get one accommodation record.
+// get one accommodation record
 router.get("/:id", async (req, res, next) => {
   try {
     const [rows] = await pool.execute(
