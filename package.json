@@ -1,0 +1,22 @@
+{
+  "name": "staysafe",
+  "version": "1.0.0",
+  "description": "StaySafe is a React application with a Node.js and Express API and a MySQL database.",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shemeneroje/staysafe-student-accommodation.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/shemeneroje/staysafe-student-accommodation/issues"
+  },
+  "homepage": "https://github.com/shemeneroje/staysafe-student-accommodation#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
+  }
+}
