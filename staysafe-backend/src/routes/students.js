@@ -7,18 +7,27 @@ import { verifyCsrfToken } from "../middleware/csrf.js";
 
 const router = express.Router();
 
+// defines validation rules for the student registration form
 const registrationValidation = [
+  // checks that the full name is not empty and removes unnecessary spaces
   body("fullName").trim().notEmpty().withMessage("Full name is required")
+    // Ensures the full name does not exceed 100 characters.
     .isLength({ max: 100 }).withMessage("Full name must be under 100 characters"),
+
+  // Checks that the email address has a valid email format
   body("email").trim().isEmail().withMessage("Please enter a valid email address")
+    // Limits the email address to 150 characters.
     .isLength({ max: 150 }).withMessage("Email must be under 150 characters"),
+
+  // Checks that the password is between 8 and 72 characters long
   body("password").isLength({ min: 8, max: 72 })
     .withMessage("Password must be between 8 and 72 characters")
+    // Requires the password to contain at least one number and one special character
     .matches(/^(?=.*\d)(?=.*[^a-zA-Z0-9\s]).+$/)
     .withMessage("Password must contain at least one number and one special character")
 ];
 
-// Register a student and store only a BCrypt password hash.
+// Register a student and store only a BCrypt password hash
 router.post("/register", verifyCsrfToken, registrationValidation, async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -45,7 +54,7 @@ router.post("/register", verifyCsrfToken, registrationValidation, async (req, re
       [fullName, email, passwordHash]
     );
 
-    // Return safe account information only; never send the password hash.
+    // Return safe account information only never send the password hash
     res.status(201).json({
       id: result.insertId,
       fullName,
